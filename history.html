@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Transaction History | GlobalPay</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f3cff;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 15px auto;
+            max-width: 350px;
+            border-radius: 10px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<h1>Transaction History</h1>
+
+<div id="history"></div>
+
+<script>
+    const historyDiv = document.getElementById("history");
+    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    if (transactions.length === 0) {
+        historyDiv.innerHTML = "<p style='text-align:center;'>No transactions yet</p>";
+    } else {
+        transactions.forEach(tx => {
+            historyDiv.innerHTML += `
+                <div class="card">
+                    <strong>${tx.merchant}</strong><br>
+                    Amount: ${tx.amount}<br>
+                    Country: ${tx.country}<br>
+                    <small>${tx.time}</small>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>

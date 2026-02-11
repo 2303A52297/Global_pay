@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manual Bank Transfer | GlobalPay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      width: 420px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #1f3cff;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 15px;
+      display: block;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 14px;
+      background: #1f3cff;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Manual Bank Transfer</h2>
+
+  <label>Merchant Name</label>
+  <input type="text" id="merchant" placeholder="Merchant / Account holder name">
+
+  <label>Bank Name</label>
+  <input type="text" id="bankName">
+
+  <label>Account Number</label>
+  <input type="text" id="accountNumber">
+
+  <label>IFSC / SWIFT Code</label>
+  <input type="text" id="ifsc">
+
+  <label>Merchant Country</label>
+  <select id="country" requried >
+    <option value="">Select country</option>
+  </select>
+
+  <label>Amount</label>
+  <input type="number" id="amount">
+
+  <button onclick="continueTransfer()">Continue</button>
+</div>
+
+<script>
+/* 🌍 COUNTRY LIST */
+const countries = [
+  { name: "India", currency: "₹" },
+  { name: "United States", currency: "$" },
+  { name: "United Kingdom", currency: "£" },
+  { name: "Canada", currency: "$" },
+  { name: "Australia", currency: "$" },
+  { name: "Germany", currency: "€" },
+  { name: "France", currency: "€" },
+  { name: "Italy", currency: "€" },
+  { name: "Spain", currency: "€" },
+  { name: "Japan", currency: "¥" },
+  { name: "China", currency: "¥" },
+  { name: "South Korea", currency: "₩" },
+  { name: "Russia", currency: "₽" },
+  { name: "Brazil", currency: "R$" },
+  { name: "Mexico", currency: "$" },
+  { name: "South Africa", currency: "R" },
+  { name: "UAE", currency: "د.إ" },
+  { name: "Saudi Arabia", currency: "﷼" },
+  { name: "Singapore", currency: "$" },
+  { name: "Malaysia", currency: "RM" },
+  { name: "Thailand", currency: "฿" },
+  { name: "Indonesia", currency: "Rp" },
+  { name: "Philippines", currency: "₱" },
+  { name: "Vietnam", currency: "₫" },
+  { name: "Sri Lanka", currency: "Rs" },
+  { name: "Pakistan", currency: "Rs" },
+  { name: "Bangladesh", currency: "৳" },
+  { name: "Nepal", currency: "Rs" },
+  { name: "Afghanistan", currency: "؋" },
+  { name: "Iran", currency: "﷼" },
+  { name: "Iraq", currency: "ع.د" },
+  { name: "Turkey", currency: "₺" },
+  { name: "Egypt", currency: "£" },
+  { name: "Nigeria", currency: "₦" },
+  { name: "Kenya", currency: "KSh" },
+  { name: "Ghana", currency: "₵" },
+  { name: "Argentina", currency: "$" },
+  { name: "Chile", currency: "$" },
+  { name: "Colombia", currency: "$" },
+  { name: "Peru", currency: "S/" },
+  { name: "New Zealand", currency: "$" }
+];
+
+/* Populate country dropdown */
+const countrySelect = document.getElementById("country");
+
+countries.forEach(c => {
+  const option = document.createElement("option");
+  option.value = c.name;
+  option.textContent = `${c.name} (${c.currency})`;
+  option.setAttribute("data-currency", c.currency);
+  countrySelect.appendChild(option);
+});
+
+function continueTransfer() {
+  const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+
+  const paymentData = {
+    merchant: document.getElementById("merchant").value,
+    bankName: document.getElementById("bankName").value,
+    accountNumber: document.getElementById("accountNumber").value,
+    ifsc: document.getElementById("ifsc").value,
+    Country: countrySelect.value,
+    merchantCurrency: selectedOption.getAttribute("data-currency"),
+    amount: document.getElementById("amount").value,
+    method: "Manual Transfer"
+  };
+
+  if (!paymentData.merchant || !paymentData.accountNumber || !paymentData.amount || !paymentData.merchantCountry) {
+    alert("Please fill all required fields");
+    return;
+  }
+
+  localStorage.setItem("currentPayment", JSON.stringify(paymentData));
+  window.location.href = "confirm.html";
+}
+</script>
+<script>
+function continueTransfer() {
+  const countrySelect = document.getElementById("country");
+  const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+
+  const paymentData = {
+    merchant: document.getElementById("merchant").value.trim(),
+    bankName: document.getElementById("bankName").value.trim(),
+    accountNumber: document.getElementById("accountNumber").value.trim(),
+    ifsc: document.getElementById("ifsc").value.trim(),
+    country: countrySelect.value,
+    currency: selectedOption.getAttribute("data-currency"),
+    amount: document.getElementById("amount").value,
+    method: "Manual Transfer"
+  };
+
+  if (
+    !paymentData.merchant ||
+    !paymentData.accountNumber ||
+    !paymentData.amount ||
+    !paymentData.country
+  ) {
+    alert("Please fill all required fields");
+    return;
+  }
+
+  localStorage.setItem("currentPayment", JSON.stringify(paymentData));
+  window.location.href = "confirm.html";
+}
+</script>
+
+
+</body>
+</html>

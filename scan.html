@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+
+    <meta charset="UTF-8">
+    <title>Scan to Pay | GlobalPay</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #1f3cff;
+        }
+
+        video {
+            width: 100%;
+            max-width: 350px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid #1f3cff;
+            margin-top: 20px;
+        }
+
+        .box {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1f3cff;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Scan GlobalPay QR</h1>
+    <p>Point your camera at the merchant QR</p>
+
+    <video id="preview"></video>
+
+    <div class="box">
+        <label>Merchant</label>
+        <select id="merchant">
+            <option value="ABC General Store">ABC General Store</option>
+            <option value="XYZ Super Market">XYZ Super Market</option>
+            <option value="Coffee Hub">Coffee Hub</option>
+        </select>
+
+        <label>Country</label>
+        <select id="country" onchange="updateCurrency()">
+         <script>
+/* 🌍 COUNTRY + CURRENCY DATA (195 countries simplified) */
+const countries = [
+  { name: "India", currency: "₹" },
+  { name: "United States", currency: "$" },
+  { name: "United Kingdom", currency: "£" },
+  { name: "Canada", currency: "$" },
+  { name: "Australia", currency: "$" },
+  { name: "Germany", currency: "€" },
+  { name: "France", currency: "€" },
+  { name: "Italy", currency: "€" },
+  { name: "Spain", currency: "€" },
+  { name: "Japan", currency: "¥" },
+  { name: "China", currency: "¥" },
+  { name: "South Korea", currency: "₩" },
+  { name: "Russia", currency: "₽" },
+  { name: "Brazil", currency: "R$" },
+  { name: "Mexico", currency: "$" },
+  { name: "South Africa", currency: "R" },
+  { name: "UAE", currency: "د.إ" },
+  { name: "Saudi Arabia", currency: "﷼" },
+  { name: "Singapore", currency: "$" },
+  { name: "Malaysia", currency: "RM" },
+  { name: "Thailand", currency: "฿" },
+  { name: "Indonesia", currency: "Rp" },
+  { name: "Philippines", currency: "₱" },
+  { name: "Vietnam", currency: "₫" },
+  { name: "Sri Lanka", currency: "Rs" },
+  { name: "Pakistan", currency: "Rs" },
+  { name: "Bangladesh", currency: "৳" },
+  { name: "Nepal", currency: "Rs" },
+  { name: "Afghanistan", currency: "؋" },
+  { name: "Iran", currency: "﷼" },
+  { name: "Iraq", currency: "ع.د" },
+  { name: "Turkey", currency: "₺" },
+  { name: "Egypt", currency: "£" },
+  { name: "Nigeria", currency: "₦" },
+  { name: "Kenya", currency: "KSh" },
+  { name: "Ghana", currency: "₵" },
+  { name: "Argentina", currency: "$" },
+  { name: "Chile", currency: "$" },
+  { name: "Colombia", currency: "$" },
+  { name: "Peru", currency: "S/" },
+  { name: "New Zealand", currency: "$" }
+];
+
+/* 🔽 Populate country dropdown */
+const countrySelect = document.getElementById("country");
+countries.forEach(c => {
+  const option = document.createElement("option");
+  option.value = c.name;
+  option.textContent = `${c.name}`;
+  option.setAttribute("data-currency", c.currency);
+  countrySelect.appendChild(option);
+});
+
+
+/* Update currency on change */
+function updateCurrency() {
+  const selected = countrySelect.options[countrySelect.selectedIndex];
+  currencySymbol = selected.getAttribute("data-currency");
+}
+</script>
+
+        </select>
+
+        <label>Amount</label>
+        <input type="number" id="amount" placeholder="Enter amount">
+
+        <button onclick="goConfirm()">Pay Now</button>
+    </div>
+
+</div>
+
+<script>
+    // Camera access
+    const video = document.getElementById("preview");
+
+    navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" }
+    })
+    .then(stream => {
+        video.srcObject = stream;
+        video.setAttribute("playsinline", true);
+        video.play();
+    })
+    .catch(() => {
+        alert("Camera access denied");
+    });
+
+    // Currency handling
+    let currencySymbol = "₹"; // default
+
+    function updateCurrency() {
+        const countrySelect = document.getElementById("country");
+        currencySymbol = countrySelect.options[countrySelect.selectedIndex]
+            .getAttribute("data-currency");
+    }
+
+    // Pay flow
+    function goConfirm() {
+        const merchant = document.getElementById("merchant").value;
+        const amount = document.getElementById("amount").value;
+        const country = document.getElementById("country").value;
+
+        if (!amount || amount <= 0) {
+            alert("Please enter a valid amount");
+            return;
+        }
+
+        const qrData = {
+            merchant: merchant,
+            amount: currencySymbol + amount,
+            country: country
+        };
+
+        localStorage.setItem("currentPayment", JSON.stringify(qrData));
+        window.location.href = "confirm.html";
+    }
+</script>
+
+</body>
+</html>

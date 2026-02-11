@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GlobalPay | International Money Transfer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      padding: 32px;
+      border-radius: 18px;
+      width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2f49ff;
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-size: 14px;
+      margin-top: 14px;
+      display: block;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .conversion-box {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .conversion-col {
+      flex: 1;
+      background: #eef2ff;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .amount {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .info {
+      background: #f1f5ff;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 26px;
+      width: 100%;
+      padding: 14px;
+      background: #2f49ff;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .note {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>International Money Transfer</h2>
+
+  <label>Receiver’s country & currency</label>
+  <select id="toCurrency"></select>
+
+  <label>Amount to send</label>
+  <input id="sendAmount" type="number" value="10000" />
+
+  <label>Sender’s country & currency</label>
+  <select id="fromCurrency"></select>
+
+  <div class="conversion-box">
+    <div class="conversion-col">
+      You are paying
+      <div class="amount" id="payingText">INR 0.00</div>
+    </div>
+    <div class="conversion-col">
+      Recipient receives
+      <div class="amount" id="receivingText">USD 0.00</div>
+    </div>
+  </div>
+
+  <div class="info" id="rateText">
+    Fetching live exchange rate...
+  </div>
+
+  <button onclick="continueToConfirm()">Pay</button>
+
+  <div class="note">
+    Live mid-market exchange rates · No hidden markups
+  </div>
+</div>
+
+<script>
+/* ===== CURRENCIES ===== */
+const CURRENCIES = {
+  INR: "India (INR)",
+  USD: "United States (USD)",
+  EUR: "Eurozone (EUR)",
+  GBP: "United Kingdom (GBP)",
+  AUD: "Australia (AUD)",
+  CAD: "Canada (CAD)",
+  SGD: "Singapore (SGD)",
+  AED: "UAE (AED)"
+};
+
+/* ===== LOAD DROPDOWNS ===== */
+function loadCurrencies() {
+  const fromSel = document.getElementById("fromCurrency");
+  const toSel = document.getElementById("toCurrency");
+
+  for (const code in CURRENCIES) {
+    fromSel.add(new Option(CURRENCIES[code], code));
+    toSel.add(new Option(CURRENCIES[code], code));
+  }
+
+  fromSel.value = "INR";
+  toSel.value = "USD";
+}
+
+/* ===== CONVERSION ===== */
+async function updateConversion() {
+  const from = document.getElementById("fromCurrency").value;
+  const to = document.getElementById("toCurrency").value;
+  const sendAmount = Number(document.getElementById("sendAmount").value);
+
+  const res = await fetch(
+    `https://api.frankfurter.app/latest?from=${from}&to=${to}`
+  );
+  const data = await res.json();
+
+  const rate = data.rates[to];
+  const receiveAmount = (sendAmount * rate).toFixed(2);
+
+  document.getElementById("payingText").innerText =
+    `${from} ${sendAmount.toFixed(2)}`;
+
+  document.getElementById("receivingText").innerText =
+    `${to} ${receiveAmount}`;
+
+  document.getElementById("rateText").innerText =
+    `Mid-market rate: 1 ${from} = ${rate.toFixed(5)} ${to}`;
+}
+
+/* ===== CONTINUE ===== */
+function continueToConfirm() {
+  localStorage.setItem("conversionData", JSON.stringify({
+    fromCurrency: fromCurrency.value,
+    toCurrency: toCurrency.value,
+    sendAmount: sendAmount.value,
+    receiveAmount: receivingText.innerText.split(" ")[1]
+  }));
+
+  window.location.href = "confirm.html";
+}
+
+/* ===== EVENTS ===== */
+document.getElementById("fromCurrency").addEventListener("change", updateConversion);
+document.getElementById("toCurrency").addEventListener("change", updateConversion);
+document.getElementById("sendAmount").addEventListener("input", updateConversion);
+
+loadCurrencies();
+updateConversion();
+</script>
+
+</body>
+</html>

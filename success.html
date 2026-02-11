@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Success | GlobalPay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1f3cff;
+      color: white;
+      text-align: center;
+      padding-top: 120px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.15);
+      display: inline-block;
+      padding: 30px 40px;
+      border-radius: 16px;
+      max-width: 400px;
+    }
+
+    .tick {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 6px 0;
+      font-size: 15px;
+    }
+
+    .txn {
+      margin-top: 15px;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 26px;
+      background: white;
+      color: #1f3cff;
+      border: none;
+      border-radius: 30px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="tick">✅</div>
+  <h1>Payment Successful</h1>
+
+  <p id="successText"></p>
+  <p id="fxText"></p>
+
+  <div class="txn">
+    Transaction ID: <span id="txnId"></span>
+  </div>
+
+  <button onclick="goHome()">Done</button>
+</div>
+
+<script>
+  // Safely read payment data
+  const paymentRaw = localStorage.getItem("currentPayment");
+
+  if (!paymentRaw) {
+    document.getElementById("successText").innerText =
+      "Your payment was completed successfully.";
+  } else {
+    const payment = JSON.parse(paymentRaw);
+
+    document.getElementById("successText").innerText =
+      `${payment.amount} ${payment.fromCurrency} paid to ${payment.merchant}`;
+
+    document.getElementById("fxText").innerText =
+      `Merchant received ${payment.convertedAmount} ${payment.toCurrency}`;
+  }
+
+  // Generate transaction ID
+  document.getElementById("txnId").innerText =
+    "TXN" + Math.floor(Math.random() * 1000000000);
+
+  function goHome() {
+    window.location.href = "confirm.html";
+  }
+</script>
+
+</body>
+</html>
+

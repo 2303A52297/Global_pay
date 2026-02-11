@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GlobalPay | Review & Confirm Transfer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 18px;
+      width: 440px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2f49ff;
+      margin-bottom: 25px;
+      font-size: 22px;
+    }
+
+    .section {
+      margin-bottom: 18px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .row strong {
+      font-weight: 600;
+    }
+
+    .box {
+      background: #f1f4ff;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #ddd;
+      margin: 14px 0;
+    }
+
+    .highlight {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .warning {
+      font-size: 13px;
+      color: #555;
+      margin-top: 10px;
+    }
+
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      background: #2f49ff;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #9aa7ff;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Review & Confirm Transfer</h2>
+
+  <!-- TRANSFER DETAILS -->
+  <div class="section box">
+    <div class="row">
+      <span>You are sending</span>
+      <strong id="sendAmount"></strong>
+    </div>
+    <div class="row">
+      <span>Recipient will receive</span>
+      <strong id="receiveAmount"></strong>
+    </div>
+    <div class="row">
+      <span>Exchange rate (mid-market)</span>
+      <strong id="exchangeRate"></strong>
+    </div>
+  </div>
+
+  <!-- FEES -->
+  <div class="section box">
+    <div class="row">
+      <span>Service fee (sender bank)</span>
+      <strong id="senderFee"></strong>
+    </div>
+    <div class="row">
+      <span>Service fee (recipient bank)</span>
+      <strong id="receiverFee"></strong>
+    </div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="section box">
+    <div class="row highlight">
+      <span>Total debited from your bank</span>
+      <strong id="totalDebit"></strong>
+    </div>
+  </div>
+
+  <div class="warning">
+    Service fees are charged separately from bank balances and do not affect the transfer amount.
+  </div>
+
+  <button id="payBtn" onclick="makePayment()">Proceed with Payment</button>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const SERVICE_FEE_RATE = 0.02; // 2%
+
+/* ================= LOAD DATA ================= */
+const data = JSON.parse(localStorage.getItem("conversionData"));
+
+if (!data) {
+  alert("Session expired. Please start again.");
+  window.location.href = "convert.html";
+}
+
+const {
+  from,
+  to,
+  rate,
+  receiveAmount,
+  sendAmount
+} = data;
+
+/* ================= BANK BALANCES (SIMULATED) ================= */
+let senderBalance = Number(localStorage.getItem("senderBalance")) || 10000;
+let receiverBalance = Number(localStorage.getItem("receiverBalance")) || 1000;
+
+/* ================= CALCULATIONS ================= */
+const senderFee = (sendAmount * SERVICE_FEE_RATE / 2).toFixed(2);
+const receiverFee = (sendAmount * SERVICE_FEE_RATE / 2).toFixed(2);
+const totalDebit = (Number(sendAmount) + Number(senderFee)).toFixed(2);
+
+/* ================= DISPLAY ================= */
+document.getElementById("sendAmount").innerText =
+  `${from} ${sendAmount}`;
+
+document.getElementById("receiveAmount").innerText =
+  `${to} ${receiveAmount}`;
+
+document.getElementById("exchangeRate").innerText =
+  `1 ${from} = ${rate.toFixed(5)} ${to}`;
+
+document.getElementById("senderFee").innerText =
+  `${from} ${senderFee}`;
+
+document.getElementById("receiverFee").innerText =
+  `${to} ${receiverFee}`;
+
+document.getElementById("totalDebit").innerText =
+  `${from} ${totalDebit}`;
+
+/* ================= BALANCE CHECK ================= */
+if (senderBalance < totalDebit) {
+  document.getElementById("payBtn").disabled = true;
+  alert("Insufficient balance in sender bank account.");
+}
+
+/* ================= PAY ================= */
+function makePayment() {
+  // Deduct balances
+  senderBalance -= totalDebit;
+  receiverBalance -= receiverFee;
+
+  localStorage.setItem("senderBalance", senderBalance);
+  localStorage.setItem("receiverBalance", receiverBalance);
+
+  // Save history
+  const history = JSON.parse(localStorage.getItem("paymentHistory")) || [];
+  history.push({
+    date: new Date().toLocaleString(),
+    from,
+    to,
+    sent: `${from} ${sendAmount}`,
+    received: `${to} ${receiveAmount}`,
+    senderFee,
+    receiverFee,
+    status: "Success"
+  });
+  localStorage.setItem("paymentHistory", JSON.stringify(history));
+
+  window.location.href = "success.html";
+}
+</script>
+
+</body>
+</html>

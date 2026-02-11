@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Select Payment Method | GlobalPay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      padding: 30px;
+      width: 360px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h2 {
+      color: #1f3cff;
+      margin-bottom: 25px;
+    }
+
+    .option {
+      border: 2px solid #1f3cff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 16px;
+      font-weight: bold;
+      color: #1f3cff;
+    }
+
+    .option:hover {
+      background: #1f3cff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Select Payment Method</h2>
+
+  <div class="option" onclick="goScan()">
+    📷 Scan QR Code
+  </div>
+
+  <div class="option" onclick="goManual()">
+    🏦 Manual Bank Transfer
+  </div>
+</div>
+
+<script>
+function goScan() {
+  localStorage.setItem("paymentMethod", "QR");
+  window.location.href = "scan.html";
+}
+
+function goManual() {
+  localStorage.setItem("paymentMethod", "MANUAL");
+  window.location.href = "Manual transfer.html";
+}
+</script>
+
+</body>
+</html>
